@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-obsidian: #080808;
+    --bg-elevated: #111111;
+    --gold-primary: #e5a93c;
+    --gold-soft: #f2c94c;
+    --text-primary: #f5f2eb;
+    --text-muted: #9a958b;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+  }
+
+  html {
+    background-color: #080808;
+    color: #f5f2eb;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+}
+
+.font-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-display {
+  font-family: 'Syne', 'Plus Jakarta Sans', sans-serif;
+}
+
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(245, 242, 235, 0.42);
+}
+
+.text-outline-gold {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(229, 169, 60, 0.55);
+}
+
+.ambient-glow {
+  background: radial-gradient(circle, rgba(229, 169, 60, 0.16) 0%, rgba(229, 169, 60, 0.04) 45%, transparent 72%);
+  filter: blur(48px);
+  pointer-events: none;
+}
+
+@keyframes slowSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: slowSpin 18s linear infinite;
+}
+
+@keyframes cinematicPush {
+  0% {
+    transform: scale(1.08);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-cinematic-push {
+  animation: cinematicPush 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin-slow,
+  .animate-cinematic-push {
+    animation: none !important;
+  }
+}

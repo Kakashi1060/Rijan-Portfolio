@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+# Keep original media out of public GitHub
+*.mp4
+*.jpg
+*.jpeg
+*.png
