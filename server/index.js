@@ -4,7 +4,6 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
-import nodemailer from 'nodemailer';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -50,39 +49,11 @@ const contactLimiter = rateLimit({
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function createTransporter() {
-  const {
-    SMTP_HOST,
-    SMTP_PORT,
-    SMTP_SECURE,
-    SMTP_USER,
-    SMTP_PASS
-  } = process.env;
-
-  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) {
-    return null;
-  }
-
-  return nodemailer.createTransport({
-    host: SMTP_HOST,
-    port: Number(SMTP_PORT) || 465,
-    secure: SMTP_SECURE !== 'false',
-    auth: {
-      user: SMTP_USER,
-      pass: SMTP_PASS
-    }
-  });
-}
-
 // API health check
 app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
-    smtpConfigured: Boolean(
-      process.env.SMTP_HOST &&
-      process.env.SMTP_USER &&
-      process.env.SMTP_PASS
-    )
+    resendConfigured: Boolean(process.env.RESEND_API_KEY)
   });
 });
 
@@ -121,27 +92,49 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
     });
   }
 
-  const transporter = createTransporter();
+  const apiKey = process.env.RESEND_API_KEY;
 
-  if (!transporter) {
-    console.warn('[Contact] SMTP is not configured.');
+  if (!apiKey) {
+    console.warn('[Contact] Resend API key is not configured.');
 
     return res.status(503).json({
-      error: 'Email service is not configured yet. Please reach out directly via email or WhatsApp.'
+      error: 'Email service is not configured yet.'
     });
   }
 
   try {
     const toEmail =
-      process.env.CONTACT_TO_EMAIL || process.env.SMTP_USER;
+      process.env.CONTACT_TO_EMAIL || 'rijantamang306@gmail.com';
 
-    await transporter.sendMail({
-      from: `"Portfolio Contact" <${process.env.SMTP_USER}>`,
-      to: toEmail,
-      replyTo: email,
-      subject: `New Portfolio Inquiry from ${name}`,
-      text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`
+    const resendResponse = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        from: 'Portfolio Contact <onboarding@resend.dev>',
+        to: [toEmail],
+        reply_to: email,
+        subject: `New Portfolio Inquiry from ${name}`,
+        text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`
+      })
     });
+
+    const resendResult = await resendResponse.json().catch(() => ({}));
+
+    if (!resendResponse.ok) {
+      console.error('[Contact] Resend API error:', {
+        status: resendResponse.status,
+        message: resendResult?.message || resendResult?.error || 'Unknown Resend error'
+      });
+
+      return res.status(502).json({
+        error: 'The email service could not send your message. Please try again later.'
+      });
+    }
+
+    console.log('[Contact] Email accepted by Resend:', resendResult?.id || 'sent');
 
     return res.status(200).json({
       ok: true,
@@ -149,7 +142,7 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
     });
 
   } catch (err) {
-    console.error('[Contact] Failed to send email:', err);
+    console.error('[Contact] Failed to send email through Resend:', err);
 
     return res.status(500).json({
       error: 'Failed to send message. Please try again later.'
@@ -160,7 +153,7 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
 // Serve React/Vite production build
 app.use(express.static(distPath));
 
-// React frontend fallback (Express 5)
+// React frontend fallback
 app.get('/{*splat}', (req, res, next) => {
   if (req.path.startsWith('/api/')) {
     return res.status(404).json({
