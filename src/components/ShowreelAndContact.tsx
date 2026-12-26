@@ -111,20 +111,21 @@ export function ShowreelAndContact({ featuredVideoUrl, onOpenAdmin }: ShowreelAn
     trackCTA('submit_contact_form');
 
     try {
-      const apiBase = import.meta.env.VITE_API_URL ?? '';
-      const response = await fetch(`${apiBase}/api/contact`, {
+      const body = new URLSearchParams({
+        'form-name': 'contact',
+        name: name.trim(),
+        email: email.trim(),
+        message: message.trim(),
+      }).toString();
+
+      const response = await fetch('/', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: name.trim(),
-          email: email.trim(),
-          message: message.trim(),
-        }),
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body,
       });
 
-      const data = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) {
-        setError(data.error || 'Unable to send message right now. Please try again.');
+        setError('Unable to send message right now. Please try again.');
         return;
       }
 
@@ -133,7 +134,7 @@ export function ShowreelAndContact({ featuredVideoUrl, onOpenAdmin }: ShowreelAn
       setEmail('');
       setMessage('');
     } catch {
-      setError('Network error: could not reach the contact server. Please email rijantamang306@gmail.com directly.');
+      setError('Network error: could not reach the form service. Please email rijantamang306@gmail.com directly.');
     } finally {
       setSubmitting(false);
     }
@@ -369,10 +370,15 @@ export function ShowreelAndContact({ featuredVideoUrl, onOpenAdmin }: ShowreelAn
             {/* Right Form */}
             <div className="lg:col-span-7">
               <form
+                name="contact"
+                method="POST"
+                data-netlify="true"
+                data-netlify-honeypot="bot-field"
                 onSubmit={handleSubmit}
                 noValidate
                 className="border border-white/10 bg-[#0D0D0D] p-6 sm:p-10"
               >
+                <input type="hidden" name="form-name" value="contact" />
                 {submitted ? (
                   <div className="flex flex-col items-center justify-center py-12 text-center">
                     <CheckCircle2 className="h-12 w-12 text-[#E5A93C]" />
@@ -407,6 +413,7 @@ export function ShowreelAndContact({ featuredVideoUrl, onOpenAdmin }: ShowreelAn
                         </label>
                         <input
                           id="contact-name"
+                          name="name"
                           type="text"
                           value={name}
                           onChange={(e) => setName(e.target.value)}
@@ -423,6 +430,7 @@ export function ShowreelAndContact({ featuredVideoUrl, onOpenAdmin }: ShowreelAn
                         </label>
                         <input
                           id="contact-email"
+                          name="email"
                           type="email"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
@@ -441,6 +449,7 @@ export function ShowreelAndContact({ featuredVideoUrl, onOpenAdmin }: ShowreelAn
                       </label>
                       <textarea
                         id="contact-message"
+                        name="message"
                         rows={5}
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}

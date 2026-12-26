@@ -30,6 +30,12 @@
     />
   </head>
   <body class="bg-[#080808] text-[#F5F2EB] antialiased selection:bg-[#E5A93C] selection:text-[#080808]">
+    <!-- Hidden form for Netlify Forms build-time detection -->
+    <form name="contact" netlify netlify-honeypot="bot-field" hidden>
+      <input type="text" name="name" />
+      <input type="email" name="email" />
+      <textarea name="message"></textarea>
+    </form>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
