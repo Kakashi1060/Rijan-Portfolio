@@ -1,3 +1,4 @@
+
 import { useMemo, useState } from 'react';
 import { Clock, Film, Layers, Play, UserCheck, X } from 'lucide-react';
 import type { VideoProject } from '../data/portfolioData';
@@ -39,6 +40,7 @@ function getDisplayTitle(video: VideoProject, index: number): string {
   if (!video.title.startsWith('Video Editing Project')) {
     return video.title;
   }
+
   const shortCat = SHORT_CATEGORY_LABEL[video.category] || video.category;
   return `${shortCat} Edit ${String(index + 1).padStart(2, '0')}`;
 }
@@ -47,6 +49,7 @@ function getDisplayDescription(video: VideoProject): string {
   if (!video.description.startsWith('Cinematic edit & visual storytelling')) {
     return video.description;
   }
+
   return `High-retention ${video.category.toLowerCase()} focused on pacing and visual rhythm.`;
 }
 
@@ -73,13 +76,15 @@ export function VideoPortfolio({ videos }: VideoPortfolioProps) {
         {/* Header */}
         <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
           <div>
-            <p className="text-xs uppercase tracking-[0.28em] text-[#9A958B]">Video Editing Portfolio</p>
+            <p className="text-xs uppercase tracking-[0.28em] text-[#9A958B]">
+              Video Editing Portfolio
+            </p>
             <h2 className="mt-2 font-display text-3xl font-extrabold uppercase tracking-tight text-[#F5F2EB] sm:text-5xl">
               Selected <span className="text-[#E5A93C]">Works</span>
             </h2>
           </div>
 
-          {/* Single-row Category Filters on Desktop */}
+          {/* Category Filters */}
           <div className="flex flex-wrap gap-2 lg:flex-nowrap">
             {categories.map((cat) => (
               <button
@@ -101,7 +106,7 @@ export function VideoPortfolio({ videos }: VideoPortfolioProps) {
           </div>
         </div>
 
-        {/* Grid */}
+        {/* Video Grid */}
         <div className="mt-10 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
           {displayed.map((video, idx) => {
             const displayTitle = getDisplayTitle(video, idx);
@@ -121,12 +126,15 @@ export function VideoPortfolio({ videos }: VideoPortfolioProps) {
                     playsInline
                     className="h-full w-full object-cover opacity-85 transition duration-500 group-hover:scale-105 group-hover:opacity-100"
                   />
+
                   <div className="absolute inset-0 bg-gradient-to-t from-[#080808]/90 via-transparent to-transparent" />
+
                   <div className="absolute inset-0 flex items-center justify-center">
                     <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-black/65 text-[#F5F2EB] backdrop-blur-sm transition group-hover:scale-110 group-hover:border-[#E5A93C] group-hover:bg-[#E5A93C] group-hover:text-[#080808]">
                       <Play className="ml-0.5 h-5 w-5 fill-current" />
                     </span>
                   </div>
+
                   {video.featured && (
                     <span className="absolute left-3 top-3 bg-[#E5A93C] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#080808]">
                       Featured
@@ -139,9 +147,11 @@ export function VideoPortfolio({ videos }: VideoPortfolioProps) {
                     <span>{video.category}</span>
                     <Film className="h-3.5 w-3.5 text-[#9A958B]" />
                   </div>
+
                   <h3 className="mt-2 font-display text-base font-bold uppercase tracking-wide text-[#F5F2EB] transition group-hover:text-[#E5A93C]">
                     {displayTitle}
                   </h3>
+
                   <p className="mt-1.5 line-clamp-1 text-xs text-[#9A958B]">
                     {displayDesc}
                   </p>
@@ -183,10 +193,12 @@ export function VideoPortfolio({ videos }: VideoPortfolioProps) {
                 <p className="text-[10px] uppercase tracking-[0.22em] text-[#E5A93C]">
                   {activeVideo.video.category}
                 </p>
+
                 <h3 className="font-display text-lg font-bold uppercase text-[#F5F2EB]">
                   {getDisplayTitle(activeVideo.video, activeVideo.index)}
                 </h3>
               </div>
+
               <button
                 type="button"
                 onClick={() => setActiveVideo(null)}
@@ -197,16 +209,21 @@ export function VideoPortfolio({ videos }: VideoPortfolioProps) {
               </button>
             </div>
 
+            {/* Video Player */}
             <div className="aspect-video bg-black">
               <video
                 src={activeVideo.video.videoUrl}
                 controls
+                controlsList="nodownload"
+                disablePictureInPicture
                 autoPlay
                 playsInline
+                onContextMenu={(e) => e.preventDefault()}
                 className="h-full w-full"
               />
             </div>
 
+            {/* Project Details */}
             <div className="space-y-4 px-6 py-5">
               <p className="text-sm leading-relaxed text-[#9A958B]">
                 {getDisplayDescription(activeVideo.video)}
@@ -224,6 +241,7 @@ export function VideoPortfolio({ videos }: VideoPortfolioProps) {
                     </span>
                   </div>
                 </div>
+
                 <div className="flex items-start gap-2.5">
                   <Layers className="mt-0.5 h-4 w-4 shrink-0 text-[#E5A93C]" />
                   <div>
@@ -235,6 +253,7 @@ export function VideoPortfolio({ videos }: VideoPortfolioProps) {
                     </span>
                   </div>
                 </div>
+
                 <div className="flex items-start gap-2.5">
                   <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#E5A93C]" />
                   <div>
